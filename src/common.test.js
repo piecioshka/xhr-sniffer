@@ -32,7 +32,7 @@ describe('common', () => {
             const line = formatter(entry);
 
             expect(line).toMatch(
-                /^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\]/
+                /^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\]/
             );
         });
 

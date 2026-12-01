@@ -23,16 +23,16 @@ Every intercepted request is logged to the console in a single, consistent line:
 ```text
 [2026-06-29 13:25:41.812] XMLHttpRequest GET    OK https://example.org/ [128ms]
 [2026-06-29 13:25:42.004] Fetch          POST   OK https://example.org/api [73ms]
-[2026-06-29 13:25:42.310] http.request   GET    OK /                     [54ms]
+[2026-06-29 13:25:42.310] https.request  GET    OK https://example.org/ [54ms]
 ```
 
 Each line contains:
 
 - a timestamp (`YYYY-MM-DD HH:mm:ss.SSS`),
-- the source label (`XMLHttpRequest`, `Fetch` or `http.request`),
+- the source label (`XMLHttpRequest`, `Fetch`, `http.request`, `http.get`, `https.request` or `https.get`),
 - the HTTP method (padded to 6 characters),
 - the response status text,
-- the request URL (or path in Node.js),
+- the request URL,
 - the request duration in milliseconds.
 
 ## Features
@@ -48,13 +48,14 @@ Each line contains:
 The library monkey-patches the relevant network primitives so that every request
 flows through a logging wrapper before the original implementation runs.
 
-| Environment | Patched APIs                                                       |
-| ----------- | ------------------------------------------------------------------ |
-| Browser     | `XMLHttpRequest.prototype.open` / `send`, `window.fetch`           |
-| Node.js     | `https.request` (the `http` module routes through `https` as well) |
+| Environment | Patched APIs                                             |
+| ----------- | -------------------------------------------------------- |
+| Browser     | `XMLHttpRequest.prototype.open` / `send`, `window.fetch` |
+| Node.js     | `http.request`, `http.get`, `https.request`, `https.get` |
 
-The original behaviour is preserved — the wrappers only observe and log, then
-delegate to the native call.
+The original behaviour is preserved: the wrappers only observe and log, then
+delegate to the native call. Arguments, callbacks and errors reach your code
+unchanged. Connection errors are also logged with `console.error`.
 
 ## Installation
 
@@ -66,8 +67,9 @@ npm install xhr-sniffer
 
 ### Sniff requests in Node.js
 
-Calling `install()` patches `https.request`. Use `uninstall()` to restore the
-original implementation when you no longer need the logs.
+Calling `install()` patches `request` and `get` of the `http` and `https`
+modules. Use `uninstall()` to restore the original functions when you no longer
+need the logs.
 
 ```javascript
 const xhrSniffer = require('xhr-sniffer');
@@ -93,9 +95,8 @@ request({ hostname: 'example.org', path: '/', method: 'GET' }, (res) => {
 ```
 
 > [!NOTE]
-> The Node.js entry point patches `https.request`. Plain `http://` requests
-> made through the `http` module are not intercepted — use `https` (see the
-> `WARNING` note in [`src/server.js`](src/server.js)).
+> The global `fetch()` in Node.js does not use the `http` / `https` modules,
+> so its requests are not logged by the Node.js entry point.
 
 ### Sniff requests in the browser
 
