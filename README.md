@@ -85,14 +85,21 @@ Example with the native `https` module:
 
 ```javascript
 const xhrSniffer = require('xhr-sniffer');
-const { request } = require('https');
+const https = require('https');
 
 xhrSniffer.install();
 
-request({ hostname: 'example.org', path: '/', method: 'GET' }, (res) => {
-    res.on('data', () => {});
-}).end();
+https
+    .request({ hostname: 'example.org', path: '/', method: 'GET' }, (res) => {
+        res.on('data', () => {});
+    })
+    .end();
 ```
+
+> [!IMPORTANT]
+> `install()` replaces the functions on the `http` and `https` modules. If you
+> destructure them (`const { request } = require('https')`), do it after
+> `install()`, otherwise you keep the original, unlogged function.
 
 > [!NOTE]
 > The global `fetch()` in Node.js does not use the `http` / `https` modules,
